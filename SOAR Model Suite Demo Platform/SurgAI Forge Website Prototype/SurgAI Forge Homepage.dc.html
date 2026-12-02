@@ -42,6 +42,12 @@ a[aria-disabled="true"]{cursor:not-allowed}
 .logo-marquee-track img{display:block;width:auto;flex:0 0 auto;margin-right:64px}
 @keyframes logoScroll{from{transform:translate3d(0,0,0)}to{transform:translate3d(-50%,0,0)}}
 @media (prefers-reduced-motion:reduce){.logo-marquee-track{animation:none}}
+.nav-dd{position:relative}
+.nav-dd-panel{display:none;list-style:none;margin:0;padding:8px;position:absolute;top:100%;left:-14px;min-width:270px;background:#fff;border:1px solid #E6E8EC;border-radius:10px;box-shadow:0 12px 32px rgba(26,39,68,.12);z-index:60}
+.nav-dd:hover .nav-dd-panel,.nav-dd:focus-within .nav-dd-panel{display:block}
+.nav-dd-panel a{display:block;padding:9px 12px;border-radius:6px;font-size:14.5px;font-weight:500;color:#3D4A63;white-space:nowrap}
+.nav-dd-panel a:hover,.nav-dd-panel a:focus-visible{background:#F3F4F7;color:#8C1515}
+@media (min-width:900px){header nav ul{overflow:visible !important}}
 </style>
 </helmet>
 <!-- PLACEHOLDER POLICY: destinations not yet confirmed use aria-disabled="true" + a title explaining why. Assets awaiting approval are marked with TODO comments. Do not invent links, metrics, repositories, paper titles, or model specs. -->
@@ -57,7 +63,7 @@ a[aria-disabled="true"]{cursor:not-allowed}
     </a>
     <ul style="list-style:none;margin:0;padding:0;display:flex;align-items:center;gap:22px;flex:0 1 auto;margin-left:auto;min-width:0;justify-content:flex-start;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;order:2">
       <li><a href="About%20Us.dc.html" style="color:#4A5568;font-size:14.5px;font-weight:500;padding:6px 0;display:block;white-space:nowrap" style-hover="color:#1A2744">About Us</a></li>
-      <li><a href="Open%20Resources.dc.html" style="color:#4A5568;font-size:14.5px;font-weight:500;padding:6px 0;display:block;white-space:nowrap" style-hover="color:#1A2744">Open Resources</a></li>
+      <li class="nav-dd"><a href="Open%20Resources.dc.html" style="color:#4A5568;font-size:14.5px;font-weight:500;padding:6px 0;display:block;white-space:nowrap" style-hover="color:#1A2744">Open Resources</a><ul class="nav-dd-panel" aria-label="Open Resources"><li><a href="Open%20Resources.dc.html#models">Model suite</a></li><li><a href="Open%20Resources.dc.html#datasets">SurgAI Forge datasets</a></li><li><a href="Public%20Datasets.dc.html">Public datasets from the community</a></li><li><a href="Open%20Resources.dc.html#software">Desktop tools</a></li><li><a href="Open%20Resources.dc.html#benchmarks">Benchmarks</a></li></ul></li>
       <li><a href="For%20Surgeons.dc.html" style="color:#4A5568;font-size:14.5px;font-weight:500;padding:6px 0;display:block;white-space:nowrap" style-hover="color:#1A2744">For Surgeons</a></li>
       <li><a href="For%20Computer%20Scientists.dc.html" style="color:#4A5568;font-size:14.5px;font-weight:500;padding:6px 0;display:block;white-space:nowrap" style-hover="color:#1A2744">For Computer Scientists</a></li>
       <li><a href="Papers.dc.html" style="color:#4A5568;font-size:14.5px;font-weight:500;padding:6px 0;display:block;white-space:nowrap" style-hover="color:#1A2744">Papers</a></li>

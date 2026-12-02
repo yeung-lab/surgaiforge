@@ -25,6 +25,12 @@ a[aria-disabled="true"]{cursor:not-allowed}
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
 @media (max-width:1180px){header nav[aria-label="Primary"]{gap:16px!important}header nav[aria-label="Primary"]>ul{gap:16px!important}header nav[aria-label="Primary"]>ul a{font-size:13.5px!important}header nav[aria-label="Primary"]>a:first-child span{font-size:22px!important}header nav[aria-label="Primary"]>a:first-child img{height:30px!important}}
 @media (max-width:1000px){header nav[aria-label="Primary"]{gap:12px!important;padding-left:14px!important;padding-right:14px!important}header nav[aria-label="Primary"]>ul{gap:12px!important}header nav[aria-label="Primary"]>ul a{font-size:12.5px!important}header nav[aria-label="Primary"]>a:first-child span{font-size:20px!important}header nav[aria-label="Primary"]>a:last-child{padding:7px 11px!important;font-size:13px!important}}
+.nav-dd{position:relative}
+.nav-dd-panel{display:none;list-style:none;margin:0;padding:8px;position:absolute;top:100%;left:-14px;min-width:270px;background:#fff;border:1px solid #E6E8EC;border-radius:10px;box-shadow:0 12px 32px rgba(26,39,68,.12);z-index:60}
+.nav-dd:hover .nav-dd-panel,.nav-dd:focus-within .nav-dd-panel{display:block}
+.nav-dd-panel a{display:block;padding:9px 12px;border-radius:6px;font-size:14.5px;font-weight:500;color:#3D4A63;white-space:nowrap}
+.nav-dd-panel a:hover,.nav-dd-panel a:focus-visible{background:#F3F4F7;color:#8C1515}
+@media (min-width:900px){header nav ul{overflow:visible !important}}
 </style>
 </helmet>
 <!-- PLACEHOLDER POLICY: Do not invent credentials, affiliations, titles, contribution descriptions, headshots, or dates. Missing team fields are left out and marked with TODO comments. -->
@@ -40,7 +46,7 @@ a[aria-disabled="true"]{cursor:not-allowed}
     </a>
     <ul style="list-style:none;margin:0;padding:0;display:flex;align-items:center;gap:22px;flex:0 1 auto;margin-left:auto;min-width:0;justify-content:flex-start;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;order:2">
       <li><a href="About%20Us.dc.html" aria-current="page" style="color:#1A2744;font-size:14.5px;font-weight:600;padding:6px 0;display:block;white-space:nowrap;box-shadow:inset 0 -2px 0 #8C1515">About Us</a></li>
-      <li><a href="Open%20Resources.dc.html" style="color:#4A5568;font-size:14.5px;font-weight:500;padding:6px 0;display:block;white-space:nowrap" style-hover="color:#1A2744">Open Resources</a></li>
+      <li class="nav-dd"><a href="Open%20Resources.dc.html" style="color:#4A5568;font-size:14.5px;font-weight:500;padding:6px 0;display:block;white-space:nowrap" style-hover="color:#1A2744">Open Resources</a><ul class="nav-dd-panel" aria-label="Open Resources"><li><a href="Open%20Resources.dc.html#models">Model suite</a></li><li><a href="Open%20Resources.dc.html#datasets">SurgAI Forge datasets</a></li><li><a href="Public%20Datasets.dc.html">Public datasets from the community</a></li><li><a href="Open%20Resources.dc.html#software">Desktop tools</a></li><li><a href="Open%20Resources.dc.html#benchmarks">Benchmarks</a></li></ul></li>
       <li><a href="For%20Surgeons.dc.html" style="color:#4A5568;font-size:14.5px;font-weight:500;padding:6px 0;display:block;white-space:nowrap" style-hover="color:#1A2744">For Surgeons</a></li>
       <li><a href="For%20Computer%20Scientists.dc.html" style="color:#4A5568;font-size:14.5px;font-weight:500;padding:6px 0;display:block;white-space:nowrap" style-hover="color:#1A2744">For Computer Scientists</a></li>
       <li><a href="Papers.dc.html" style="color:#4A5568;font-size:14.5px;font-weight:500;padding:6px 0;display:block;white-space:nowrap" style-hover="color:#1A2744">Papers</a></li>
