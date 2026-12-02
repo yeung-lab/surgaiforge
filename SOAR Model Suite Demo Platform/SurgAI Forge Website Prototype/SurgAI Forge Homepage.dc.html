@@ -295,7 +295,7 @@ section[id]{scroll-margin-top:76px}
         <p style="margin:0;font-size:16px;line-height:1.55;color:#4A5568;text-wrap:pretty">Get major updates on new datasets, models, software, publications, and opportunities to participate.</p>
       </div>
       <iframe name="google-form-sink" title="" aria-hidden="true" tabindex="-1" style="display:none"></iframe>
-      <form id="mailing-list-form" action="https://docs.google.com/forms/d/e/1FAIpQLSfcwyZoJ8tgpt0ewCztm1V40W-24CMJ7R5rrI-1wYevbChKMA/formResponse" method="POST" target="google-form-sink" style="display:flex;flex-direction:column;gap:12px">
+      <form id="mailing-list-form" onSubmit="{{ submitMailing }}" action="https://docs.google.com/forms/d/e/1FAIpQLSfcwyZoJ8tgpt0ewCztm1V40W-24CMJ7R5rrI-1wYevbChKMA/formResponse" method="POST" target="google-form-sink" style="display:flex;flex-direction:column;gap:12px">
         <label for="mailing-list-email" style="font-size:12px;font-weight:700;letter-spacing:0.16em;text-transform:uppercase;color:#6B7385">Email address</label>
         <div style="display:flex;flex-wrap:wrap;gap:10px">
           <input id="mailing-list-email" type="email" name="entry.1579437689" required autocomplete="email" placeholder="you@institution.edu" style="flex:1 1 220px;min-width:0;padding:13px 14px;border:1px solid #CBD0D9;border-radius:8px;background:#fff;color:#1A2744;font-family:inherit;font-size:15px;transition:border-color .15s" style-focus="border-color:#1A2744;outline:none">
@@ -312,8 +312,8 @@ section[id]{scroll-margin-top:76px}
             <span><strong style="color:#1A2744">Public datasets digest</strong> &mdash; new open surgical video datasets reviewed by our team, sent as they are added.</span>
           </label>
         </fieldset>
-        <button type="submit" id="mailing-list-submit" style="align-self:flex-start;flex:0 0 auto;margin-top:6px;display:inline-flex;align-items:center;padding:13px 22px;border-radius:8px;background:#1A2744;border:1px solid #1A2744;color:#fff;font-family:inherit;font-size:15px;font-weight:600;cursor:pointer;transition:background .15s" style-hover="background:#243458;color:#fff">Join the Mailing List</button>
-        <p id="mailing-list-status" role="status" aria-live="polite" style="margin:0;min-height:1.4em;font-size:13px;line-height:1.5;color:#6B7385">Major updates only. No spam.</p>
+        <button type="submit" id="mailing-list-submit" style="align-self:flex-start;flex:0 0 auto;margin-top:6px;display:inline-flex;align-items:center;padding:13px 22px;border-radius:8px;background:#1A2744;border:1px solid #1A2744;color:#fff;font-family:inherit;font-size:15px;font-weight:600;cursor:pointer;transition:background .15s" style-hover="background:#243458;color:#fff">{{ mailBtn }}</button>
+        <p id="mailing-list-status" role="status" aria-live="polite" style="margin:0;min-height:1.4em;font-size:13px;line-height:1.5;color:{{ mailColor }}">{{ mailMsg }}</p>
       </form>
     </div>
   </div>
@@ -355,54 +355,9 @@ section[id]{scroll-margin-top:76px}
 </footer>
 
 </x-dc>
-<script>
-'use strict';
-(function waitForMailForm(){
-  const form = document.getElementById('mailing-list-form');
-  if (!form) { setTimeout(waitForMailForm, 50); return; }
-  const status = document.getElementById('mailing-list-status');
-  const submit = document.getElementById('mailing-list-submit');
-  const email  = document.getElementById('mailing-list-email');
-  const IDLE_MSG = 'Major updates only. No spam.';
-  let dirty = false;
-  const setIdle = () => { status.style.color = '#6B7385'; status.textContent = IDLE_MSG; dirty = false; };
-  form.addEventListener('submit', async (e) => {
-    e.preventDefault();
-    if (!email.value || !form.checkValidity()) { email.reportValidity && email.reportValidity(); return; }
-    submit.disabled = true;
-    const originalLabel = submit.textContent;
-    submit.textContent = 'Sending…';
-    status.style.color = '#6B7385';
-    status.textContent = '';
-    try {
-      // Google Forms does not let the page read its reply (CORS), so 'no-cors' gives an opaque response;
-      // a request that completes without a network error is treated as sent.
-      const resp = await fetch(form.action, { method: 'POST', mode: 'no-cors', body: new FormData(form) });
-      if (resp.ok || resp.type === 'opaque') {
-        form.reset();
-        status.style.color = '#1A5C3A';
-        status.textContent = "Thanks — you're on the list.";
-      } else {
-        const data = await resp.json().catch(() => ({}));
-        status.style.color = '#8C1515';
-        status.textContent = (data && data.errors && data.errors[0] && data.errors[0].message) || 'Something went wrong. Please try again.';
-      }
-      dirty = true;
-    } catch (err) {
-      status.style.color = '#8C1515';
-      status.textContent = 'Network error. Please try again.';
-      dirty = true;
-    } finally {
-      submit.disabled = false;
-      submit.textContent = originalLabel;
-    }
-  });
-  email.addEventListener('input', () => { if (dirty) setIdle(); });
-})();
-</script>
 <script type="text/x-dc" data-dc-script data-props="{&quot;heroOverlay&quot;:{&quot;editor&quot;:&quot;boolean&quot;,&quot;default&quot;:true,&quot;tsType&quot;:&quot;boolean&quot;}}">
 class Component extends DCLogic {
-  state = { sel: null };
+  state = { sel: null, mailMsg: '', mailColor: '#6B7385', mailBusy: false };
   renderVals() {
     const models = [
       { id: 'steps', label: 'Steps', time: '00:14:32', question: 'Which step of the operation is happening right now?', chipLabel: 'Current step', chipValue: 'Calot’s triangle dissection', note: 'Illustrative step labels for laparoscopic cholecystectomy. Final labels follow SurgAI Forge annotations.' },
@@ -421,6 +376,24 @@ class Component extends DCLogic {
     const scores = [4, 3, 4, 3];
     return {
       heroOverlay: this.props.heroOverlay ?? true,
+      mailMsg: this.state.mailMsg || 'Major updates only. No spam.',
+      mailColor: this.state.mailColor,
+      mailBtn: this.state.mailBusy ? 'Sending\u2026' : 'Join the Mailing List',
+      submitMailing: async (e) => {
+        e.preventDefault();
+        const form = e.currentTarget || e.target;
+        if (this.state.mailBusy) return;
+        this.setState({ mailBusy: true, mailMsg: '', mailColor: '#6B7385' });
+        try {
+          // Google Forms does not let the page read its reply (CORS), so 'no-cors' gives an opaque response;
+          // a request that completes without a network error is treated as sent.
+          await fetch(form.action, { method: 'POST', mode: 'no-cors', body: new FormData(form) });
+          form.reset();
+          this.setState({ mailBusy: false, mailColor: '#1A5C3A', mailMsg: "Thanks \u2014 you're on the list." });
+        } catch (err) {
+          this.setState({ mailBusy: false, mailColor: '#8C1515', mailMsg: 'Network error. Please try again.' });
+        }
+      },
       m,
       isSteps: m.id === 'steps', isErrors: m.id === 'errors', isTools: m.id === 'tools', isMeta: m.id === 'meta', isSeverity: m.id === 'severity',
       showChip: m.id !== 'tools',
