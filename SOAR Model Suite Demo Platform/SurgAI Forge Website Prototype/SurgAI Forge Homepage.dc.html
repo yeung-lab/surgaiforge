@@ -294,6 +294,7 @@ section[id]{scroll-margin-top:76px}
         <h2 id="updates-title" style="margin:0 0 12px;font-family:'Source Serif 4',Georgia,serif;font-weight:600;font-size:clamp(28px,3.4vw,40px);line-height:1.1;letter-spacing:-0.015em;color:#1A2744">Stay connected with SurgAI Forge.</h2>
         <p style="margin:0;font-size:16px;line-height:1.55;color:#4A5568;text-wrap:pretty">Get major updates on new datasets, models, software, publications, and opportunities to participate.</p>
       </div>
+      <sc-if value="{{ mailForm }}" hint-placeholder-val="{{ true }}">
       <iframe name="google-form-sink" title="" aria-hidden="true" tabindex="-1" style="display:none"></iframe>
       <form id="mailing-list-form" onSubmit="{{ submitMailing }}" action="https://docs.google.com/forms/d/e/1FAIpQLSfcwyZoJ8tgpt0ewCztm1V40W-24CMJ7R5rrI-1wYevbChKMA/formResponse" method="POST" target="google-form-sink" style="display:flex;flex-direction:column;gap:12px">
         <label for="mailing-list-email" style="font-size:12px;font-weight:700;letter-spacing:0.16em;text-transform:uppercase;color:#6B7385">Email address</label>
@@ -315,6 +316,15 @@ section[id]{scroll-margin-top:76px}
         <button type="submit" id="mailing-list-submit" style="align-self:flex-start;flex:0 0 auto;margin-top:6px;display:inline-flex;align-items:center;padding:13px 22px;border-radius:8px;background:#1A2744;border:1px solid #1A2744;color:#fff;font-family:inherit;font-size:15px;font-weight:600;cursor:pointer;transition:background .15s" style-hover="background:#243458;color:#fff">{{ mailBtn }}</button>
         <p id="mailing-list-status" role="status" aria-live="polite" style="margin:0;min-height:1.4em;font-size:13px;line-height:1.5;color:{{ mailColor }}">{{ mailMsg }}</p>
       </form>
+      </sc-if>
+      <sc-if value="{{ mailDone }}" hint-placeholder-val="{{ false }}">
+        <div role="status" aria-live="polite" style="display:flex;flex-direction:column;gap:12px;align-items:flex-start">
+          <p style="margin:0;font-size:13px;font-weight:700;letter-spacing:0.16em;text-transform:uppercase;color:#1A5C3A">Signed up</p>
+          <p style="margin:0;font-family:'Source Serif 4',Georgia,serif;font-weight:600;font-size:clamp(30px,3.6vw,44px);line-height:1.1;letter-spacing:-0.015em;color:#1A2744">Thanks — you're on the list.</p>
+          <p style="margin:0;font-size:16px;line-height:1.55;color:#4A5568">We'll be in touch with updates from SurgAI Forge.</p>
+          <button type="button" onClick="{{ signupAgain }}" style="font-family:inherit;cursor:pointer;background:none;border:0;padding:6px 0 0;font-size:14px;font-weight:600;color:#8C1515;text-decoration:underline">Add another email to the list</button>
+        </div>
+      </sc-if>
     </div>
   </div>
 </section>
@@ -357,7 +367,7 @@ section[id]{scroll-margin-top:76px}
 </x-dc>
 <script type="text/x-dc" data-dc-script data-props="{&quot;heroOverlay&quot;:{&quot;editor&quot;:&quot;boolean&quot;,&quot;default&quot;:true,&quot;tsType&quot;:&quot;boolean&quot;}}">
 class Component extends DCLogic {
-  state = { sel: null, mailMsg: '', mailColor: '#6B7385', mailBusy: false };
+  state = { sel: null, mailMsg: '', mailColor: '#6B7385', mailBusy: false, mailDone: false };
   renderVals() {
     const models = [
       { id: 'steps', label: 'Steps', time: '00:14:32', question: 'Which step of the operation is happening right now?', chipLabel: 'Current step', chipValue: 'Calot’s triangle dissection', note: 'Illustrative step labels for laparoscopic cholecystectomy. Final labels follow SurgAI Forge annotations.' },
@@ -376,6 +386,9 @@ class Component extends DCLogic {
     const scores = [4, 3, 4, 3];
     return {
       heroOverlay: this.props.heroOverlay ?? true,
+      mailDone: this.state.mailDone,
+      mailForm: !this.state.mailDone,
+      signupAgain: () => this.setState({ mailDone: false, mailMsg: '', mailColor: '#6B7385' }),
       mailMsg: this.state.mailMsg || 'Major updates only. No spam.',
       mailColor: this.state.mailColor,
       mailBtn: this.state.mailBusy ? 'Sending\u2026' : 'Join the Mailing List',
@@ -389,7 +402,7 @@ class Component extends DCLogic {
           // a request that completes without a network error is treated as sent.
           await fetch(form.action, { method: 'POST', mode: 'no-cors', body: new FormData(form) });
           form.reset();
-          this.setState({ mailBusy: false, mailColor: '#1A5C3A', mailMsg: "Thanks \u2014 you're on the list." });
+          this.setState({ mailBusy: false, mailDone: true, mailMsg: '', mailColor: '#6B7385' });
         } catch (err) {
           this.setState({ mailBusy: false, mailColor: '#8C1515', mailMsg: 'Network error. Please try again.' });
         }
