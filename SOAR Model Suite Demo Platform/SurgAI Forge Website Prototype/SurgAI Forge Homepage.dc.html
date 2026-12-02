@@ -294,12 +294,25 @@ section[id]{scroll-margin-top:76px}
         <h2 id="updates-title" style="margin:0 0 12px;font-family:'Source Serif 4',Georgia,serif;font-weight:600;font-size:clamp(28px,3.4vw,40px);line-height:1.1;letter-spacing:-0.015em;color:#1A2744">Stay connected with SurgAI Forge.</h2>
         <p style="margin:0;font-size:16px;line-height:1.55;color:#4A5568;text-wrap:pretty">Get major updates on new datasets, models, software, publications, and opportunities to participate.</p>
       </div>
-      <form id="mailing-list-form" action="https://formspree.io/f/mjgzzjaj" method="POST" style="display:flex;flex-direction:column;gap:12px">
+      <iframe name="google-form-sink" title="" aria-hidden="true" tabindex="-1" style="display:none"></iframe>
+      <form id="mailing-list-form" action="https://docs.google.com/forms/d/e/1FAIpQLSfcwyZoJ8tgpt0ewCztm1V40W-24CMJ7R5rrI-1wYevbChKMA/formResponse" method="POST" target="google-form-sink" style="display:flex;flex-direction:column;gap:12px">
         <label for="mailing-list-email" style="font-size:12px;font-weight:700;letter-spacing:0.16em;text-transform:uppercase;color:#6B7385">Email address</label>
         <div style="display:flex;flex-wrap:wrap;gap:10px">
-          <input id="mailing-list-email" type="email" name="email" required autocomplete="email" placeholder="you@institution.edu" style="flex:1 1 220px;min-width:0;padding:13px 14px;border:1px solid #CBD0D9;border-radius:8px;background:#fff;color:#1A2744;font-family:inherit;font-size:15px;transition:border-color .15s" style-focus="border-color:#1A2744;outline:none">
-          <button type="submit" id="mailing-list-submit" style="flex:0 0 auto;display:inline-flex;align-items:center;padding:13px 22px;border-radius:8px;background:#1A2744;border:1px solid #1A2744;color:#fff;font-family:inherit;font-size:15px;font-weight:600;cursor:pointer;transition:background .15s" style-hover="background:#243458;color:#fff">Join the Mailing List</button>
+          <input id="mailing-list-email" type="email" name="entry.1579437689" required autocomplete="email" placeholder="you@institution.edu" style="flex:1 1 220px;min-width:0;padding:13px 14px;border:1px solid #CBD0D9;border-radius:8px;background:#fff;color:#1A2744;font-family:inherit;font-size:15px;transition:border-color .15s" style-focus="border-color:#1A2744;outline:none">
         </div>
+        <fieldset style="margin:4px 0 0;padding:0;border:0;display:flex;flex-direction:column;gap:8px">
+          <legend style="padding:0;margin:0 0 6px;font-size:12px;font-weight:700;letter-spacing:0.16em;text-transform:uppercase;color:#6B7385">What would you like to receive?</legend>
+          <input type="hidden" name="entry.1243884685" value="Major updates only">
+          <label style="display:flex;gap:10px;align-items:flex-start;font-size:14px;line-height:1.45;color:#4A5568">
+            <span aria-hidden="true" style="flex:0 0 auto;margin-top:3px;width:16px;height:16px;border-radius:3px;background:#1A2744;color:#fff;font-size:12px;line-height:16px;text-align:center">✓</span>
+            <span><strong style="color:#1A2744">Major updates</strong> on new models, software, publications, and opportunities to participate.</span>
+          </label>
+          <label style="display:flex;gap:10px;align-items:flex-start;font-size:14px;line-height:1.45;color:#4A5568;cursor:pointer">
+            <input type="checkbox" name="entry.1243884685" value="Public datasets weekly digest" style="margin-top:3px;accent-color:#1A2744">
+            <span><strong style="color:#1A2744">Public datasets digest</strong> &mdash; new open surgical video datasets reviewed by our team, sent as they are added.</span>
+          </label>
+        </fieldset>
+        <button type="submit" id="mailing-list-submit" style="align-self:flex-start;flex:0 0 auto;margin-top:6px;display:inline-flex;align-items:center;padding:13px 22px;border-radius:8px;background:#1A2744;border:1px solid #1A2744;color:#fff;font-family:inherit;font-size:15px;font-weight:600;cursor:pointer;transition:background .15s" style-hover="background:#243458;color:#fff">Join the Mailing List</button>
         <p id="mailing-list-status" role="status" aria-live="polite" style="margin:0;min-height:1.4em;font-size:13px;line-height:1.5;color:#6B7385">Major updates only. No spam.</p>
       </form>
     </div>
@@ -362,8 +375,10 @@ section[id]{scroll-margin-top:76px}
     status.style.color = '#6B7385';
     status.textContent = '';
     try {
-      const resp = await fetch(form.action, { method: 'POST', body: new FormData(form), headers: { 'Accept': 'application/json' } });
-      if (resp.ok) {
+      // Google Forms does not let the page read its reply (CORS), so 'no-cors' gives an opaque response;
+      // a request that completes without a network error is treated as sent.
+      const resp = await fetch(form.action, { method: 'POST', mode: 'no-cors', body: new FormData(form) });
+      if (resp.ok || resp.type === 'opaque') {
         form.reset();
         status.style.color = '#1A5C3A';
         status.textContent = "Thanks — you're on the list.";
