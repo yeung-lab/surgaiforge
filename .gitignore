@@ -46,3 +46,5 @@ SOAR Model Suite Demo Platform/SurgAI Forge Website Prototype/uploads/
 .env
 .env.*
 !.env.example
+
+_site/

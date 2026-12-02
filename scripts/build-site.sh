@@ -22,6 +22,7 @@ PAGES=(
   "SurgAI Forge Homepage|"
   "About Us|about"
   "Open Resources|open-resources"
+  "Public Datasets|public-datasets"
   "For Surgeons|for-surgeons"
   "For Computer Scientists|for-computer-scientists"
   "Papers|papers"
